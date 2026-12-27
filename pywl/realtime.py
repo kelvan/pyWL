@@ -4,6 +4,7 @@ import operator
 import urllib.error
 import urllib.parse
 import urllib.request
+import gzip
 from datetime import datetime
 
 import config
@@ -17,27 +18,39 @@ disruption_choices = {'short': 'stoerungkurz', 'long': 'stoerunglang',
                       'elevator': 'aufzugsinfo'}
 traf_option = 'activateTrafficInfo'
 position_option = 'stopId'  # was 'rbl' until the 2021 API update
-
+def _read_response(resp):
+    raw = resp.read()
+    if resp.headers.get('Content-Encoding') == 'gzip':
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode('utf-8'))
 
 def fetch_json(url, params):
     """ GET url with params, returns (status_code, decoded json or None)
 
     uses urllib instead of requests, so no third party module is needed
+    (requests is not available in the default SailfishOS repositories)
     """
     url = '{}?{}'.format(url, urllib.parse.urlencode(params, doseq=True))
     logger.debug('processing %s', url)
-    req = urllib.request.Request(url, headers={'Accept': 'application/json'})
+    req = urllib.request.Request(
+        url,
+        headers={
+            'Accept': 'application/json',
+            'Accept-Encoding': 'gzip',
+        },
+    )
     try:
         with urllib.request.urlopen(req, timeout=config.timeout) as r:
-            return r.status, json.loads(r.read().decode('utf-8'))
+            return r.status, _read_response(r)
     except urllib.error.HTTPError as e:
         try:
-            return e.code, json.loads(e.read().decode('utf-8'))
+            return e.code, _read_response(e)
         except ValueError:
             return e.code, None
     except (urllib.error.URLError, OSError, ValueError) as e:
         logger.error('unable to fetch data: %s', e)
         return None, None
+
 
 
 def datify(date_string):
