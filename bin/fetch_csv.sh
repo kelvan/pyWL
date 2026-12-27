@@ -1,5 +1,7 @@
 #!/bin/sh
+# Download the Wiener Linien reference data (format since 2021)
+BASE=https://www.wienerlinien.at/ogd_realtime/doku/ogd
 
-wget https://data.wien.gv.at/csv/wienerlinien-ogd-haltestellen.csv -O wienerlinien-ogd-haltestellen.csv
-wget https://data.wien.gv.at/csv/wienerlinien-ogd-linien.csv -O wienerlinien-ogd-linien.csv
-wget https://data.wien.gv.at/csv/wienerlinien-ogd-steige.csv -O wienerlinien-ogd-steige.csv
+for f in haltestellen haltepunkte linien fahrwegverlaeufe; do
+    wget "$BASE/wienerlinien-ogd-$f.csv" -O "wienerlinien-ogd-$f.csv" || exit 1
+done

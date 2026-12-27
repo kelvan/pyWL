@@ -9,9 +9,16 @@ Station DB
 
 use `python -m db.importer` to import wienerlinien stop/station/line csv
 
-get them from https://open.wien.at/site/datensatz/?id=add66f20-d033-4eee-b9a0-47019828e698
+uses the reference data published since 2021 (haltestellen, haltepunkte,
+linien, fahrwegverlaeufe), download them with the `bin/fetch_csv.sh` script and
+run the importer in the same directory
 
-or use `bin/fetch_csv.sh` script
+Realtime API
+------------
+
+https://www.wienerlinien.at/ogd_realtime/monitor?stopId=... (no API key needed)
+
+Only the python standard library is required at runtime.
 
 CLI
 ---

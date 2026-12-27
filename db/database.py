@@ -460,3 +460,21 @@ class Stop(Base, LocationMixIn):
         r = self.cursor.execute(sql, (self['id'],))
         f = r.fetchall()
         return [Line(*l) for l in f]
+
+
+def create_tables():
+    """ create all tables if missing, so lookups on an empty or freshly
+        created database return no result instead of raising """
+    for cls in (Commune, Line, Station, Stop, LineStop, LineStation):
+        exists = c.execute("""SELECT COUNT(*) FROM sqlite_master
+                              WHERE type='table' AND name=?""",
+                           (cls.__tablename__,)).fetchone()[0]
+        if not exists:
+            try:
+                c.execute(cls.__table_definition__)
+            except sqlite3.OperationalError:
+                # e.g. read-only database file shipped with the package
+                return
+
+
+create_tables()
